@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>散歩記録</title><style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,#001a00,#0f172a)}
+h1{font-size:1.8rem;margin-bottom:.4rem}.sub{color:#94a3b8;font-size:.9rem}
+main{max-width:700px;margin:2rem auto;padding:0 1.5rem}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+h2{color:#10b981;margin-bottom:1rem;font-size:1.05rem}
+.btn{padding:.7rem 1.5rem;background:#10b981;border:none;border-radius:6px;color:#000;cursor:pointer;font-size:.9rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}.btn:hover{opacity:.8}
+input,select{width:100%;padding:.7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#e2e8f0;font-family:inherit;font-size:.9rem;margin:.3rem 0}
+input:focus,select:focus{outline:none;border-color:#10b981}
+label{font-size:.85rem;color:#94a3b8}
+.big{font-size:2.5rem;font-weight:900;color:#10b981;text-align:center}
+</style></head><body>
+<header><h1>🌿 散歩記録</h1><p class="sub">散歩のコース・時間・感想を記録</p></header>
+<main><div class="panel">
+<h2>散歩を記録</h2>
+<label>散歩のコース・場所</label><input type="text" id="place" placeholder="例: 近所の公園、川沿い">
+<label>歩いた時間（分）</label><input type="number" id="mins" placeholder="30">
+<label>気分（散歩の感想）</label><input type="text" id="note" placeholder="例: 気持ちよかった、桜が咲いていた">
+<label>日付</label><input type="date" id="dt">
+<button class="btn" onclick="save()" style="width:100%;margin-top:.5rem">記録する</button>
+</div>
+<div class="panel">
+<h2>散歩ログ</h2>
+<div id="logs" style="display:flex;flex-direction:column;gap:.5rem;max-height:350px;overflow-y:auto"></div>
+<div id="total" style="margin-top:1rem;color:#94a3b8;font-size:.85rem"></div>
+</div></main><script>
+function save(){
+  const place=document.getElementById("place").value.trim();
+  const mins=parseInt(document.getElementById("mins").value)||0;
+  const note=document.getElementById("note").value.trim();
+  const dt=document.getElementById("dt").value||new Date().toISOString().slice(0,10);
+  if(!place||!mins){alert("コースと時間を入力してください");return;}
+  const rec={place,mins,note,dt};
+  const d=JSON.parse(localStorage.getItem("walkRecord")||"[]");
+  d.unshift(rec);if(d.length>100)d.pop();
+  localStorage.setItem("walkRecord",JSON.stringify(d));
+  document.getElementById("place").value="";document.getElementById("note").value="";render();
+}
+function render(){
+  const d=JSON.parse(localStorage.getItem("walkRecord")||"[]");
+  document.getElementById("logs").innerHTML=d.length?d.map(r=>
+    '<div style="padding:.7rem;background:rgba(255,255,255,.03);border-radius:8px;font-size:.85rem">'+
+    '<div style="display:flex;justify-content:space-between;margin-bottom:.3rem">'+
+    '<span style="font-weight:700">'+r.place+'</span>'+
+    '<span style="color:#10b981">'+r.mins+'分</span>'+
+    '<span style="color:#94a3b8">'+r.dt+'</span></div>'+
+    (r.note?'<div style="color:#94a3b8">'+r.note+'</div>':'')+'</div>'
+  ).join(""):'<div style="color:#475569;font-size:.85rem">まだ記録がありません</div>';
+  if(d.length>0){
+    const total=d.reduce((s,r)=>s+r.mins,0);
+    document.getElementById("total").textContent="累計 "+total+"分（"+d.length+"回）の散歩！";
+  }
+}
+render();</script></body></html>
