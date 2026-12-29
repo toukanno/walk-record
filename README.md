@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する散歩記録アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/walk-record/
+
+## ライセンス
+
+[MIT License](LICENSE)
